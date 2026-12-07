@@ -41,18 +41,15 @@ resource "google_storage_bucket" "compliant_analytics_data" {
   }
 }
 
-# Vulnerable Storage Bucket: Triggering SCC detector PUBLIC_BUCKET_ACL
-# Notice: uniform_bucket_level_access is false, allowing legacy ACLs.
+# Remedied Storage Bucket: Enforcing Uniform Bucket-Level Access
+# Uniform Bucket-Level Access (UBLA) ensures IAM is the exclusive method for controlling access to bucket data,
+# removing the ability to use legacy object ACLs and simplifying permissions management.
 resource "google_storage_bucket" "vulnerable_public_data" {
   name                        = "${var.project_id}-demo-public-bucket"
   location                    = var.region
-  uniform_bucket_level_access = false
+  uniform_bucket_level_access = true # Remediation: Set to true to enforce UBLA
   force_destroy               = true
 }
 
-# Vulnerable ACL binding exposing the bucket to the entire internet
-resource "google_storage_bucket_access_control" "public_bucket_acl" {
-  bucket = google_storage_bucket.vulnerable_public_data.name
-  role   = "READER"
-  entity = "allUsers"
-}
+# The previous google_storage_bucket_access_control resource granting "allUsers" access has been removed
+# as UBLA ensures that only IAM policies govern access.
