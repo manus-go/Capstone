@@ -46,13 +46,8 @@ resource "google_storage_bucket" "compliant_analytics_data" {
 resource "google_storage_bucket" "vulnerable_public_data" {
   name                        = "${var.project_id}-demo-public-bucket"
   location                    = var.region
-  uniform_bucket_level_access = false
+  uniform_bucket_level_access = true # Security control: Enforcing uniform bucket-level access to centralize permissions with IAM.
   force_destroy               = true
 }
 
-# Vulnerable ACL binding exposing the bucket to the entire internet
-resource "google_storage_bucket_access_control" "public_bucket_acl" {
-  bucket = google_storage_bucket.vulnerable_public_data.name
-  role   = "READER"
-  entity = "allUsers"
-}
+# The public_bucket_acl resource has been removed as uniform bucket-level access is now enforced.
